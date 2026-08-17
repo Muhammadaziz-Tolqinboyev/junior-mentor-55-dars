@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor Guide | Partials va Main Fayl Tuzilmasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #08E1F0; --white: #ffffff; --dark: #083036; --darker: #041a1e; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--dark); color: var(--white);
+      margin: 0; padding: 0; overflow: hidden; width: 100vw; height: 100vh;
+    }
+    .bg-grid {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-image:
+      linear-gradient(to right, rgba(8, 225, 240, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(8, 225, 240, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px; z-index: 0;
+    }
+    .glow-orb {
+      position: absolute; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(8,225,240,0.15) 0%, rgba(8,48,54,0) 60%);
+      border-radius: 50%; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulseOrb 6s infinite alternate ease-in-out; z-index: 0;
+    }
+    @keyframes pulseOrb {
+      0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.5; }
+      100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    }
+    .slide-container { position: relative; width: 100%; height: 100%; z-index: 10; }
+    .slide {
+      position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 80px);
+      padding: 80px 50px 20px; opacity: 0; transform: translateY(30px);
+      transition: all 0.4s ease-out; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .logo { position: absolute; top: 20px; left: 30px; font-weight: 800; font-size: 20px; color: var(--white); z-index: 50; display: flex; align-items: center; gap: 8px; }
+    .content-card {
+      background-color: rgba(8,48,54,0.95); border-left: 6px solid var(--primary);
+      border-radius: 16px; padding: 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      width: 100%; max-width: 1050px; max-height: 95%; display: flex; flex-direction: column;
+      border-top: 1px solid rgba(8, 225, 240, 0.2);
+      border-right: 1px solid rgba(8, 225, 240, 0.2);
+      border-bottom: 1px solid rgba(8, 225, 240, 0.2);
+      backdrop-filter: blur(10px); overflow-y: auto;
+    }
+    .content-card::-webkit-scrollbar { width: 6px; }
+    .content-card::-webkit-scrollbar-thumb { background-color: var(--primary); border-radius: 3px; }
+    .timeline-item { display: flex; align-items: stretch; gap: 15px; margin-bottom: 12px; }
+    .time-badge {
+      background-color: rgba(8,225,240,0.1); color: var(--primary);
+      padding: 10px 15px; border-radius: 8px; font-weight: 800; width: 140px; text-align: center;
+      border: 1px solid rgba(8,225,240,0.3); flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .time-content {
+      background-color: rgba(255,255,255,0.03); padding: 12px 20px; border-radius: 8px; flex: 1;
+      display: flex; align-items: center; font-weight: 500; border: 1px solid transparent; transition: 0.3s;
+    }
+    .time-content:hover { border-color: rgba(8,225,240,0.3); background-color: rgba(255,255,255,0.08); }
+    .teaching-point { background-color: rgba(255,255,255,0.02); border: 2px solid rgba(8,225,240,0.2); border-radius: 12px; padding: 20px; margin-bottom: 15px; }
+    .point-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(8,225,240,0.2); padding-bottom: 10px; margin-bottom: 12px; }
+    .resource-link {
+      display: flex; align-items: center; gap: 15px;
+      background-color: rgba(8,225,240,0.05); padding: 15px 20px; border-radius: 10px;
+      text-decoration: none; color: var(--white); border: 1px solid transparent;
+      transition: 0.3s; margin-bottom: 10px;
+    }
+    .resource-link:hover { border-color: var(--primary); background-color: rgba(8,225,240,0.1); transform: translateX(10px); }
+    .controls {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 80px;
+      display: flex; justify-content: space-between; align-items: center; padding: 0 40px;
+      background-color: rgba(8,48,54,0.98); border-top: 2px solid rgba(8,225,240,0.2); z-index: 50;
+    }
+    .btn {
+      background-color: transparent; color: var(--primary);
+      padding: 10px 24px; border-radius: 8px; font-weight: bold; cursor: pointer;
+      border: 2px solid var(--primary); transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .btn:hover { background-color: var(--primary); color: var(--dark); }
+    .btn:disabled { opacity: 0.2; cursor: not-allowed; border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.3); }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 12px; height: 12px; border-radius: 6px; background-color: rgba(255,255,255,0.2); transition: 0.3s; }
+    .dot.active { background-color: var(--primary); width: 30px; box-shadow: 0 0 10px var(--primary); }
+    .highlight-text { color: var(--primary); font-weight: 700; }
+    code { background-color: rgba(8,225,240,0.1); color: var(--primary); padding: 3px 8px; border-radius: 4px; font-size: 0.9em; font-weight: bold;}
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="glow-orb"></div>
+  <div class="logo"><img class="bg-white p-2 rounded-lg" width="100" src="./logo.png" alt=""></div>
+
+  <div class="slide-container" id="slider">
+    <div class="slide active">
+      <div class="content-card">
+        <h1 class="text-3xl font-black mb-2 text-[var(--white)] uppercase tracking-wider">Vaqt Taqsimoti <span class="text-[var(--primary)]">(90 daqiqa)</span></h1>
+        <p class="text-[rgba(255,255,255,0.7)] mb-6 text-sm font-medium">7-dars: Partials va Main fayl tuzilmasi</p>
+        <div class="flex flex-col gap-2">
+          <div class="timeline-item"><div class="time-badge">00 - 15 daq</div><div class="time-content"><b>Kirish:</b> Ming qatorlik bitta faylda ishlash qiyinligini his qildirish.</div></div>
+          <div class="timeline-item"><div class="time-badge">15 - 35 daq</div><div class="time-content"><b>Partiallar:</b> _ bilan boshlanuvchi fayllar va ularning maqsadi.</div></div>
+          <div class="timeline-item"><div class="time-badge">35 - 50 daq</div><div class="time-content"><b>@use vs @import:</b> Zamonaviy @use'ni tavsiya qilish, @import eskirganini aytish.</div></div>
+          <div class="timeline-item"><div class="time-badge">50 - 80 daq</div><div class="time-content"><b>Sinf ishi:</b> 3 ta partial + main.scss yaratish.</div></div>
+          <div class="timeline-item"><div class="time-badge">80 - 90 daq</div><div class="time-content highlight-text">Xulosa va uy vazifasi.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-4 text-[var(--white)]">1. Qanday tushuntirish kerak? <span class="text-[var(--primary)]">(Metafora)</span></h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="teaching-point mb-0"><div class="point-header"><span class="font-bold text-lg text-[var(--primary)]">📚 Kitob va boblar</span></div><p class="text-sm text-[rgba(255,255,255,0.8)]">"main.scss — bu kitobning mundarijasi. Har bir partial (_header.scss) — alohida bob. Boblarni alohida yozib, keyin kitobga (main.scss) tartib bilan joylashtirasiz."</p></div>
+          <div class="teaching-point mb-0"><div class="point-header"><span class="font-bold text-lg text-[var(--primary)]">🧩 LEGO qismlari</span></div><p class="text-sm text-[rgba(255,255,255,0.8)]">Har bir partial — alohida LEGO bo'lagi. main.scss ularni yig'ib, bitta katta qasrga (saytga) aylantiradi.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-4 text-[var(--white)]">2. Eng ko'p uchraydigan Xatolar</h2>
+        <div class="teaching-point border-[var(--primary)]"><div class="point-header"><span class="font-bold text-lg text-[var(--white)]">⚠️ @use'da _ va .scss yozish</span></div><p class="text-sm text-[rgba(255,255,255,0.8)] mb-2">Bolalar <code>@use '_header.scss';</code> deb yozishga urinishadi — to'g'risi <code>@use 'header';</code> bo'lishi kerak (fayl nomi soddalashtirilib yoziladi).</p></div>
+        <div class="teaching-point border-[var(--primary)]"><div class="point-header"><span class="font-bold text-lg text-[var(--primary)]">👁️ Partial faylni to'g'ridan-to'g'ri compile qilishga urinish</span></div><p class="text-sm text-[rgba(255,255,255,0.8)]">_header.scss'ni to'g'ridan-to'g'ri compile qilishga urinish natija bermaydi — faqat main.scss orqali ishlaydi, chunki u pastki chiziq bilan "yashirin" fayl hisoblanadi.</p></div>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-4 text-[var(--white)]">3. Sinf ishi qo'llanmasi</h2>
+        <p class="text-sm text-[rgba(255,255,255,0.8)] mb-4">Fayl strukturasini birga quring:</p>
+        <div class="bg-[rgba(8,225,240,0.05)] p-4 rounded-lg border border-[rgba(8,225,240,0.3)] text-sm text-[var(--white)] font-mono flex flex-col gap-3">
+          <div>📁 project<br>&nbsp;&nbsp;├─ _header.scss<br>&nbsp;&nbsp;├─ _footer.scss<br>&nbsp;&nbsp;├─ _buttons.scss<br>&nbsp;&nbsp;└─ main.scss</div>
+          <div class="text-[var(--primary)]">main.scss: @use 'header'; @use 'footer'; @use 'buttons';</div>
+        </div>
+        <p class="text-sm text-[rgba(255,255,255,0.7)] mt-4">💡 Mentor maslahati: <code>sass main.scss main.css --watch</code> buyrug'ini ishlatamiz — faqat main.scss compile qilinadi, boshqa partiallar avtomatik unga qo'shiladi.</p>
+      </div>
+    </div>
+
+    <div class="slide">
+      <div class="content-card">
+        <h2 class="text-2xl font-bold mb-6 text-[var(--white)]">Qo'shimcha Resurslar <span class="text-[var(--primary)]">(Mentor uchun)</span></h2>
+        <div class="flex flex-col gap-3">
+          <a href="https://sass-lang.com/documentation/at-rules/use/" target="_blank" class="resource-link"><div class="bg-[var(--primary)] text-[var(--dark)] font-bold py-2 px-3 rounded text-center min-w-[90px]">Docs</div><div><div class="font-bold text-[var(--white)] text-lg">@use Rule</div><div class="text-sm text-[rgba(255,255,255,0.6)]">@use va partiallar haqida rasmiy hujjat.</div></div></a>
+          <a href="https://sass-lang.com/documentation/at-rules/import/" target="_blank" class="resource-link"><div class="bg-[var(--primary)] text-[var(--dark)] font-bold py-2 px-3 rounded text-center min-w-[90px]">Docs</div><div><div class="font-bold text-[var(--white)] text-lg">@import (Eskirgan)</div><div class="text-sm text-[rgba(255,255,255,0.6)]">Eski loyihalarda hali uchraydigan @import haqida — nega @use'ga o'tish tavsiya etilishini tushuntiradi.</div></div></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Oldingi</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="nextBtn" onclick="changeSlide(1)">Keyingi →</button>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dots');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    slides.forEach((_, i) => {
+      let dot = document.createElement('div');
+      dot.className = 'dot';
+      if(i === 0) dot.classList.add('active');
+      dotsContainer.appendChild(dot);
+    });
+    const dots = document.querySelectorAll('.dot');
+    function updateSlider() {
+      slides.forEach((slide, i) => {
+        if(i === currentSlide) { slide.classList.add('active'); slide.style.transform = 'translateY(0)'; }
+        else if(i < currentSlide) { slide.classList.remove('active'); slide.style.transform = 'translateY(-30px)'; }
+        else { slide.classList.remove('active'); slide.style.transform = 'translateY(30px)'; }
+      });
+      dots.forEach((dot, i) => { dot.classList.toggle('active', i === currentSlide); });
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+    }
+    function changeSlide(dir) {
+      currentSlide += dir;
+      if(currentSlide < 0) currentSlide = 0;
+      if(currentSlide >= slides.length) currentSlide = slides.length - 1;
+      updateSlider();
+    }
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight') changeSlide(1);
+      if(e.key === 'ArrowLeft') changeSlide(-1);
+    });
+  </script>
+</body>
+</html>
